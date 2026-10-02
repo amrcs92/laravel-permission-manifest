@@ -40,7 +40,7 @@ jobs:
           composer update --${{ matrix.stability }} --prefer-dist --no-interaction
 
       - name: Show installed versions
-        run: composer show laravel/framework spatie/laravel-permission pestphp/pest | grep -E "^(name|versions)"
+        run: composer show | grep -E "^(laravel/framework|spatie/laravel-permission|pestphp/pest) "
 
       - name: Run tests
         run: vendor/bin/pest
