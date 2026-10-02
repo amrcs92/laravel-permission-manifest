@@ -1,0 +1,55 @@
+{
+    "name": "amrcs92/laravel-permission-manifest",
+    "description": "Define spatie/laravel-permission roles and permissions in code, and sync them without wiping what admins changed in the UI.",
+    "keywords": ["laravel", "spatie", "permission", "roles", "rbac", "seeder", "sync"],
+    "homepage": "https://github.com/amrcs92/laravel-permission-manifest",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "amrcs92",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^11.0|^12.0",
+        "illuminate/database": "^11.0|^12.0",
+        "illuminate/support": "^11.0|^12.0",
+        "spatie/laravel-permission": "^6.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.0|^10.0",
+        "pestphp/pest": "^3.0",
+        "pestphp/pest-plugin-laravel": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Amrcs92\\PermissionManifest\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Amrcs92\\PermissionManifest\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Amrcs92\\PermissionManifest\\PermissionManifestServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

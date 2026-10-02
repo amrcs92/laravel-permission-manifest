@@ -1,0 +1,158 @@
+# Laravel Permission Manifest
+
+[![tests](https://github.com/amrcs92/laravel-permission-manifest/actions/workflows/tests.yml/badge.svg)](https://github.com/amrcs92/laravel-permission-manifest/actions/workflows/tests.yml)
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/amrcs92/laravel-permission-manifest.svg)](https://packagist.org/packages/amrcs92/laravel-permission-manifest)
+[![License](https://img.shields.io/packagist/l/amrcs92/laravel-permission-manifest.svg)](LICENSE.md)
+
+Define your [spatie/laravel-permission](https://github.com/spatie/laravel-permission) roles and permissions in code, and sync them to the database **without overwriting what admins changed in the UI**.
+
+> **Status: in development.** This README is the spec for v1. Features marked 🚧 are not built yet.
+
+## The problem
+
+Most apps seed permissions with something like this:
+
+```php
+$role->syncPermissions(['posts-view', 'posts-edit']);
+```
+
+It works on day one. After that, every run replaces the role's whole permission set, so anything an admin granted through your Roles screen disappears. Teams end up afraid to run the seeder on production, and new permissions get created by hand.
+
+Two more problems come up over time:
+
+- A route checks `permission:reports-export`, but nobody created that permission. The screen returns an unexplained 403.
+- An admin renames or deletes a permission your code depends on, with the same result.
+
+## The solution
+
+This package works like `terraform plan` / `terraform apply` for permissions:
+
+1. You declare permissions and default role grants in `config/permission-manifest.php`.
+2. `plan` shows exactly what would change, and changes nothing.
+3. `apply` makes those changes. It keeps track of which grants **it** made, so it only adds or removes those. Grants made in the UI are left alone.
+
+## Installation
+
+```bash
+composer require amrcs92/laravel-permission-manifest
+php artisan vendor:publish --tag=permission-manifest-config
+php artisan vendor:publish --tag=permission-manifest-migrations
+php artisan migrate
+```
+
+Requires PHP 8.2+, Laravel 11 or 12, and spatie/laravel-permission 6.
+
+## Defining the manifest
+
+```php
+// config/permission-manifest.php
+return [
+    'guard' => 'web',
+
+    'permissions' => [
+        'posts-view',
+        'posts-edit',
+        'posts-delete',
+    ],
+
+    'roles' => [
+        'admin'  => '*',                        // always gets every permission
+        'editor' => ['posts-view', 'posts-edit'],
+    ],
+
+    'lock_manifest_permissions' => true,
+    'drift' => 'report',                        // or 'restore'
+];
+```
+
+Already have roles and permissions in your database? 🚧 Generate the manifest from them:
+
+```bash
+php artisan permission-manifest:export
+```
+
+## Commands
+
+### `permission-manifest:plan` 🚧
+
+Shows the changes `apply` would make, and changes nothing.
+
+```
+Permissions
+  + posts-delete
+
+Roles
+  editor
+    ~ grant  posts-delete
+    - revoke posts-archive          (removed from manifest)
+    ! drift  posts-edit             (manifest grant revoked in the UI)
+    = keep   reports-view           (granted in the UI, not managed)
+
+Plan: 1 permission to create, 1 grant, 1 revoke, 1 drift.
+```
+
+Exits with code `2` when there are changes, so CI can fail a build when the database and the manifest disagree.
+
+### `permission-manifest:apply` 🚧
+
+Applies the plan. It asks for confirmation; use `--force` in deploy scripts.
+
+Safe to run on every deploy.
+
+### `permission-manifest:scan` 🚧
+
+Scans your app for permission names used in:
+
+- route `permission:` and `can:` middleware
+- Blade `@can` / `@cannot` / `@canany`
+- `Gate::allows()`, `$user->can()`, `$this->authorize()`
+
+and reports:
+
+- **used but not defined**: will 403, add it to the manifest
+- **defined but unused**: probably safe to remove
+
+### `permission-manifest:export` 🚧
+
+Writes a manifest from your current database, so an existing app can start using the package in one step.
+
+## How the three-way sync works
+
+`apply` compares three things: the **manifest**, the **current database**, and the **last-applied state** (stored in the `permission_manifest_state` table).
+
+| Situation | What `apply` does |
+|---|---|
+| Grant added to the manifest | Grants it |
+| Grant removed from the manifest since the last apply | Revokes it |
+| Grant made in the UI, never in the manifest | Leaves it alone |
+| Manifest grant that an admin revoked in the UI | Reports drift (`'drift' => 'report'`) or grants it again (`'drift' => 'restore'`) |
+| Role with `'*'` | Gets every permission, always |
+
+## Locking 🚧
+
+With `lock_manifest_permissions` enabled, renaming or deleting a manifest permission throws a `LockedPermissionException`, whether it happens in the UI, tinker or another seeder.
+
+To show a "System / Locked" badge in your own admin UI:
+
+```php
+use Amrcs92\PermissionManifest\Facades\PermissionManifest;
+
+PermissionManifest::isLocked($permission->name); // bool
+```
+
+## Roadmap
+
+- [ ] v1.0: plan, apply, three-way state, drift, locking, export, scan (routes + Blade)
+- [ ] v1.1: scan for PHP `can()` / `authorize()` calls
+- [ ] v1.2: multiple guards
+- [ ] v1.3: Spatie teams support
+
+## Testing
+
+```bash
+composer test
+```
+
+## License
+
+MIT. See [LICENSE.md](LICENSE.md).

@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create(config('permission-manifest.table', 'permission_manifest_state'), function (Blueprint $table) {
+            $table->id();
+            $table->string('role_name');
+            $table->string('permission_name');
+            $table->string('guard_name');
+            $table->timestamp('applied_at');
+
+            $table->unique(['role_name', 'permission_name', 'guard_name'], 'permission_manifest_state_unique');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists(config('permission-manifest.table', 'permission_manifest_state'));
+    }
+};
