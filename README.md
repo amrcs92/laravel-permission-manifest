@@ -40,7 +40,7 @@ php artisan vendor:publish --tag=permission-manifest-migrations
 php artisan migrate
 ```
 
-Requires PHP 8.2+, Laravel 11 or 12, and spatie/laravel-permission 6.
+Requires PHP 8.2+ (8.3+ for Laravel 13), Laravel 12 or 13, and spatie/laravel-permission 6, 7 or 8.
 
 ## Defining the manifest
 

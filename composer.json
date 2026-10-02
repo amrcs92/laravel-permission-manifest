@@ -1,7 +1,15 @@
 {
     "name": "amrcs92/laravel-permission-manifest",
     "description": "Define spatie/laravel-permission roles and permissions in code, and sync them without wiping what admins changed in the UI.",
-    "keywords": ["laravel", "spatie", "permission", "roles", "rbac", "seeder", "sync"],
+    "keywords": [
+        "laravel",
+        "spatie",
+        "permission",
+        "roles",
+        "rbac",
+        "seeder",
+        "sync"
+    ],
     "homepage": "https://github.com/amrcs92/laravel-permission-manifest",
     "license": "MIT",
     "authors": [
@@ -12,16 +20,16 @@
     ],
     "require": {
         "php": "^8.2",
-        "illuminate/console": "^11.0|^12.0",
-        "illuminate/database": "^11.0|^12.0",
-        "illuminate/support": "^11.0|^12.0",
-        "spatie/laravel-permission": "^6.0"
+        "illuminate/console": "^12.0|^13.0",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0",
+        "spatie/laravel-permission": "^6.0|^7.0|^8.0"
     },
     "require-dev": {
         "laravel/pint": "^1.18",
-        "orchestra/testbench": "^9.0|^10.0",
-        "pestphp/pest": "^3.0",
-        "pestphp/pest-plugin-laravel": "^3.0"
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0"
     },
     "autoload": {
         "psr-4": {
