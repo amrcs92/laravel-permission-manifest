@@ -5,3 +5,5 @@
 /.gitattributes     export-ignore
 /.gitignore         export-ignore
 /phpunit.xml.dist   export-ignore
+/.ai                export-ignore
+/CLAUDE.md          export-ignore
