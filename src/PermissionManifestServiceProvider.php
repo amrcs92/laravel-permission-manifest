@@ -17,6 +17,10 @@ class PermissionManifestServiceProvider extends ServiceProvider
             return;
         }
 
+        $this->commands([
+            Commands\PlanCommand::class,
+        ]);
+
         $this->publishes([
             __DIR__.'/../config/permission-manifest.php' => config_path('permission-manifest.php'),
         ], 'permission-manifest-config');

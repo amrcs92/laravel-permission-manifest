@@ -12,6 +12,7 @@ src/
   PermissionManifestServiceProvider.php   merges config; publishes config + migration
   Manifest.php                            validated config value object (fromConfig, restoresDrift)
   Exceptions/InvalidManifestException.php
+  Commands/PlanCommand.php                permission-manifest:plan. Renders a Plan; exits 0 / 1 / 2
   Planning/
     Planner.php                           reads DB + state, builds a Plan. Never writes.
     Plan.php                              permissionsToCreate, rolesToCreate, roles[name => RolePlan],
@@ -19,11 +20,11 @@ src/
     RolePlan.php                          grant, revoke, drift, keep (each sorted by name)
 tests/
   TestCase.php                            Testbench; runs Spatie's migration stub + ours on SQLite
-  ManifestTest.php, PlannerTest.php, ServiceProviderTest.php
+  ManifestTest.php, PlannerTest.php, PlanCommandTest.php, ServiceProviderTest.php
 .ai/                                      notes for AI assistants and contributors (not shipped)
 ```
 
-Planned (not built yet): `src/Commands/PlanCommand.php`, `ApplyCommand`, `ExportCommand`, `ScanCommand`, an `Applier` service, locking guards, a `PermissionManifest` facade.
+Planned (not built yet): `ApplyCommand`, `ExportCommand`, `ScanCommand`, an `Applier` service, locking guards, a `PermissionManifest` facade.
 
 ## Flow
 

@@ -73,7 +73,7 @@ php artisan permission-manifest:export
 
 ## Commands
 
-### `permission-manifest:plan` 🚧
+### `permission-manifest:plan`
 
 Shows the changes `apply` would make, and changes nothing.
 
@@ -91,7 +91,13 @@ Roles
 Plan: 1 permission to create, 1 grant, 1 revoke, 1 drift.
 ```
 
-Exits with code `2` when there are changes, so CI can fail a build when the database and the manifest disagree.
+Roles that `apply` will create are shown as `+ editor (new role)`.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | No changes. UI grants (`= keep`) don't count as changes. |
+| `1` | The manifest is invalid, for example a role grants a permission that isn't in `permissions`. |
+| `2` | There are changes, including drift, so CI can fail a build when the database and the manifest disagree. |
 
 ### `permission-manifest:apply` 🚧
 
