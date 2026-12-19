@@ -21,7 +21,7 @@ src/
 tests/
   TestCase.php                            Testbench; runs Spatie's migration stub + ours on SQLite
   ManifestTest.php, PlannerTest.php, PlanCommandTest.php, ServiceProviderTest.php
-.ai/                                      notes for AI assistants and contributors (not shipped); start at index.md
+.ai/                                      notes for AI assistants and contributors (not shipped)
 ```
 
 Planned (not built yet): `ApplyCommand`, `ExportCommand`, `ScanCommand`, an `Applier` service, locking guards, a `PermissionManifest` facade.

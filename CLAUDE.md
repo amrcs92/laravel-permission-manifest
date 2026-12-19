@@ -2,7 +2,12 @@
 
 Laravel package `amrcs92/laravel-permission-manifest`: declare spatie/laravel-permission roles and permissions in config, then `plan` / `apply` them like Terraform, without wiping grants admins made in the UI.
 
-**Before searching the code, read [.ai/index.md](.ai/index.md).** It lists the project notes (roadmap, architecture, decisions) and says which one to read for each task.
+**Read these before searching the code:**
+
+- [.ai/roadmap.md](.ai/roadmap.md): milestones, what is done, the next step. Start here when resuming work.
+- [.ai/architecture.md](.ai/architecture.md): file map, how the three-way sync works, the exact set rules.
+- [.ai/decisions.md](.ai/decisions.md): design decisions and why, so they are not re-argued.
+- [README.md](README.md): the public v1 spec. Features marked 🚧 are not built yet.
 
 ## Commands
 
@@ -21,4 +26,4 @@ vendor/bin/pest tests/PlannerTest.php
 - Everything is scoped to the manifest's guard.
 - Work on a feature branch, not `main`.
 - Commit messages: Conventional Commits (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`), subject and body only. **Never add a `Co-Authored-By` trailer or any AI attribution.**
-- When a milestone or step finishes, update the `.ai/` notes (see "Keeping these notes current" in `.ai/index.md`), the README (remove its 🚧) and `CHANGELOG.md` in the same branch.
+- When a milestone or step finishes, update `.ai/roadmap.md`, the README (remove its 🚧) and `CHANGELOG.md` in the same branch. Update the file map in `.ai/architecture.md` when files are added or moved, and add new design decisions to `.ai/decisions.md`.
