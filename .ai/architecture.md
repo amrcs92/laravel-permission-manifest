@@ -12,19 +12,26 @@ src/
   PermissionManifestServiceProvider.php   merges config; publishes config + migration
   Manifest.php                            validated config value object (fromConfig, restoresDrift)
   Exceptions/InvalidManifestException.php
-  Commands/PlanCommand.php                permission-manifest:plan. Renders a Plan; exits 0 / 1 / 2
+  Commands/
+    PlanCommand.php                       permission-manifest:plan. Prints a Plan; exits 0 / 1 / 2
+    ApplyCommand.php                      permission-manifest:apply [--force]. Prints, confirms, runs the Applier
+    Concerns/PrintsPlans.php              loadManifest(), printPlan(), planSummary(), shared by both commands
+  Applying/
+    Applier.php                           one transaction: re-plans, creates, grants, revokes, restores drift,
+                                          then rewrites the state table. Returns the Plan it applied
   Planning/
     Planner.php                           reads DB + state, builds a Plan. Never writes.
     Plan.php                              permissionsToCreate, rolesToCreate, roles[name => RolePlan],
-                                          restoresDrift, counts(), hasChanges(), role(name)
+                                          restoresDrift, counts(), hasChanges(), hasChangesToApply(), role(name)
     RolePlan.php                          grant, revoke, drift, keep (each sorted by name)
 tests/
   TestCase.php                            Testbench; runs Spatie's migration stub + ours on SQLite
-  ManifestTest.php, PlannerTest.php, PlanCommandTest.php, ServiceProviderTest.php
+  Pest.php                                shared helpers: manifest(), roleWith(), lastApplied()
+  ManifestTest, PlannerTest, PlanCommandTest, ApplierTest, ApplyCommandTest, ServiceProviderTest
 .ai/                                      notes for AI assistants and contributors (not shipped)
 ```
 
-Planned (not built yet): `ApplyCommand`, `ExportCommand`, `ScanCommand`, an `Applier` service, locking guards, a `PermissionManifest` facade.
+Planned (not built yet): `ExportCommand`, `ScanCommand`, locking guards, a `PermissionManifest` facade.
 
 ## Flow
 
@@ -48,10 +55,15 @@ revoke = (S − M) ∩ D
 keep   = D − M − S          (UI grants; shown, never touched, not a change)
 ```
 
-Not shown, but `apply` must handle them in the state table:
+After changing grants, the Applier rewrites the state for each existing manifest role (D is now the updated grants):
 
-- M ∩ D − S: the manifest takes ownership of an existing grant. Add it to the state.
-- S − M − D: removed from the manifest and already revoked. Remove it from the state.
+```
+owned = (M ∩ D) ∪ (M ∩ S)   # M ∩ S − D is reported drift: stays owned so it stays reported
+```
+
+Everything else in the guard's state is deleted (grants removed from the manifest, roles removed from the manifest). This also covers M ∩ D − S (taking ownership of an existing grant) and S − M − D (removed and already revoked).
+
+`hasChangesToApply()` is `hasChanges()` without reported drift: drift only counts when `'restore'` will grant it again.
 
 Roles considered = manifest roles ∪ roles in the state. A state-only role that was deleted in the DB is skipped. A manifest role missing from the DB goes in `rolesToCreate` and gets all of M as grants.
 

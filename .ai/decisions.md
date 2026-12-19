@@ -11,3 +11,6 @@ Newest last. Each entry: the decision, then why.
 7. **A role deleted in the UI but still in the manifest is recreated with all its grants**, not reported as drift for each one. Its old state rows describe a role that no longer exists.
 8. **Removing a permission from the manifest does not delete the permission.** `apply` only revokes the grants it made. Deleting permissions could break UI grants and is out of scope for v1.
 9. **The Planner only reads.** It returns a plain `Plan`; commands print it or carry it out. This keeps the logic testable without console output.
+10. **`apply` always records ownership, even with nothing to change, and without asking.** It only writes the state table then. Without it, an app that adopts the package with grants already in place would never have them owned, so removing one from the manifest later would not revoke it.
+11. **Without `--force`, a non-interactive `apply` changes nothing and exits `1`.** A deploy script that forgot `--force` should fail loudly, not pass while skipping the sync.
+12. **The Applier re-plans inside its transaction** instead of taking the plan the command printed. It applies what is true at that moment; the gap between printing and confirming is not trusted.

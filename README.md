@@ -99,11 +99,24 @@ Roles that `apply` will create are shown as `+ editor (new role)`.
 | `1` | The manifest is invalid, for example a role grants a permission that isn't in `permissions`. |
 | `2` | There are changes, including drift, so CI can fail a build when the database and the manifest disagree. |
 
-### `permission-manifest:apply` 🚧
+### `permission-manifest:apply`
 
-Applies the plan. It asks for confirmation; use `--force` in deploy scripts.
+Shows the plan, asks for confirmation, then applies it in one database transaction: if any step fails, nothing changes.
 
-Safe to run on every deploy.
+```
+Plan: 1 permission to create, 1 grant, 1 revoke.
+
+ Apply these changes? (yes/no) [no]:
+ > yes
+
+Applied: 1 permission created, 1 grant, 1 revoke.
+```
+
+Use `--force` in deploy scripts. Without `--force` and without a terminal to ask in, `apply` changes nothing and exits with `1`, so a forgotten flag fails loudly instead of silently skipping.
+
+Safe to run on every deploy: when there is nothing to change it doesn't ask, and only records which existing grants the manifest owns.
+
+With `'drift' => 'report'`, drifted grants stay revoked and `apply` tells you how to resolve them. Removing a permission from the manifest revokes the grants `apply` made, but doesn't delete the permission.
 
 ### `permission-manifest:scan` 🚧
 
