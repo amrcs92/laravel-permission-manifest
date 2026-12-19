@@ -49,4 +49,16 @@ final class Plan
     {
         return array_sum($this->counts()) > 0;
     }
+
+    /**
+     * Whether apply would change roles or permissions. Drift counts only
+     * when it gets restored; with 'report' apply leaves it as it is.
+     */
+    public function hasChangesToApply(): bool
+    {
+        $counts = $this->counts();
+
+        return $counts['permissions'] + $counts['roles'] + $counts['grants'] + $counts['revokes'] > 0
+            || ($this->restoresDrift && $counts['drift'] > 0);
+    }
 }
