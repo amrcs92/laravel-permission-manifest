@@ -20,6 +20,8 @@ abstract class TestCase extends Orchestra
     {
         $app['config']->set('database.default', 'testing');
         $app['config']->set('cache.default', 'array');
+        // A second guard, so tests can check that other guards are left alone.
+        $app['config']->set('auth.guards.api', ['driver' => 'session', 'provider' => 'users']);
     }
 
     protected function defineDatabaseMigrations(): void
