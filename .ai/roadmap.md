@@ -13,9 +13,19 @@ Status key: ✅ done · 🔨 in progress · ⬜ not started
 | 3 | `permission-manifest:apply`: carries out a `Plan`, writes the state table, `--force` | ✅ |
 | 4 | Locking (model-event guards, `LockedPermissionException`, `PermissionManifest::isLocked()` facade) and `permission-manifest:export` | ✅ |
 | 5 | `permission-manifest:scan`: routes and Blade first | ⬜ next |
-| 6 | Docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | ⬜ |
+| 6 | Raise minimum PHP to 8.3, docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | ⬜ |
 
 After v1.0: install it in a real app to replace its permission seeders ("used in production").
+
+## Milestone 6, first step: require PHP 8.3+
+
+Decided with the user on 2026-12-20: do it after `scan`, before the v1.0 tag. Nothing is released yet, so it breaks nobody; after v1.0 it would need a v2.0. PHP 8.2 security support ends 2026-12-31, and Laravel 13 already needs 8.3.
+
+- `composer.json`: `"php": "^8.3"`; run `composer update` locally (Laragon PHP 8.3).
+- `.github/workflows/tests.yml`: remove `'8.2'` from the PHP matrix and the "Laravel 13 requires PHP 8.3+" exclude.
+- README "Requires" line: PHP 8.3+. CLAUDE.md "Supported" line. CHANGELOG.
+- Optional: use 8.3 features where they help (typed class constants, `#[\Override]`), e.g. with Rector's PHP 8.3 set. No behavior changes.
+- Add a `decisions.md` entry.
 
 ## Milestone 5 plan (next): `permission-manifest:scan`
 
