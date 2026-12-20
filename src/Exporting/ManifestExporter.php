@@ -12,7 +12,7 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class ManifestExporter
 {
-    private const TEMPLATE = __DIR__.'/../../config/permission-manifest.php';
+    private const string TEMPLATE = __DIR__.'/../../config/permission-manifest.php';
 
     public function __construct(
         private readonly PermissionRegistrar $registrar,

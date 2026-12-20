@@ -9,7 +9,7 @@ use Amrcs92\PermissionManifest\Exceptions\InvalidManifestException;
  */
 final class Manifest
 {
-    public const WILDCARD = '*';
+    public const string WILDCARD = '*';
 
     /**
      * @param  list<string>  $permissions

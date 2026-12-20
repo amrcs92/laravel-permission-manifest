@@ -20,7 +20,7 @@ vendor/bin/pest tests/PlannerTest.php
 ## Conventions
 
 - **TDD:** write the failing Pest test first, watch it fail, then implement.
-- Supported: PHP 8.2+ (8.3+ on Laravel 13), Laravel 12 and 13, Spatie 6, 7 and 8. CI tests every combination with prefer-lowest and prefer-stable. Local vendor is Laravel 12 + Spatie 6.
+- Supported: PHP 8.3+, Laravel 12 and 13, Spatie 6, 7 and 8. CI tests every combination with prefer-lowest and prefer-stable. Local vendor is Laravel 12 + Spatie 6.
 - Keep logic out of commands: services return plain result objects (`Plan`), commands only print them or carry them out.
 - Read Spatie models through `PermissionRegistrar::getPermissionClass()` / `getRoleClass()`, never `Spatie\Permission\Models\*` directly, so apps with custom models work.
 - Everything is scoped to the manifest's guard.

@@ -12,7 +12,7 @@ class ScanCommand extends Command
     use PrintsPlans;
 
     /** Exit code when a route or view checks a permission the manifest doesn't define. */
-    public const UNDEFINED = 2;
+    public const int UNDEFINED = 2;
 
     protected $signature = 'permission-manifest:scan';
 

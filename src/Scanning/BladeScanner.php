@@ -12,7 +12,7 @@ use Illuminate\Filesystem\Filesystem;
  */
 class BladeScanner
 {
-    private const DIRECTIVE = '/(?<![\w@])@(canany|cannot|can|elsecannot|elsecan)[ \t]*\(/';
+    private const string DIRECTIVE = '/(?<![\w@])@(canany|cannot|can|elsecannot|elsecan)[ \t]*\(/';
 
     public function __construct(private readonly Filesystem $files) {}
 

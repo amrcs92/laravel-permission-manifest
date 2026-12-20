@@ -11,7 +11,7 @@ class PlanCommand extends Command
     use PrintsPlans;
 
     /** Exit code when the database and the manifest disagree, so CI can fail the build. */
-    public const CHANGES = 2;
+    public const int CHANGES = 2;
 
     protected $signature = 'permission-manifest:plan';
 
