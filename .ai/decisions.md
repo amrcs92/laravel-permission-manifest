@@ -23,3 +23,4 @@ Newest last. Each entry: the decision, then why.
 19. **Unused manifest permissions don't fail `scan`.** PHP calls aren't scanned until v1.1, so "not found" can be wrong; only "used but not in the manifest" (a certain 403 or an unmanaged permission) exits 2.
 20. **Abilities from `Gate::define()` are ignored automatically**, plus a `scan.ignore` list for anything else that isn't a permission.
 21. **PHP 8.3 is the minimum** (decided with the user, 2026-12-20). Raised before v1.0, so it breaks nobody; PHP 8.2 security support ends 2026-12-31 and Laravel 13 already needs 8.3. Class constants are typed (`const int`, `const string`).
+22. **`scan` must work without a database**, because CI often has none. The only database read (role names for `role_or_permission:`) falls back to the manifest's roles on a query or connection error.

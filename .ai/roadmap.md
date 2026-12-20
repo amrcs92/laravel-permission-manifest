@@ -27,7 +27,18 @@ Decided with the user on 2026-12-20: do it after `scan`, before the v1.0 tag. No
 - Optional: use 8.3 features where they help (typed class constants, `#[\Override]`), e.g. with Rector's PHP 8.3 set. No behavior changes.
 - Add a `decisions.md` entry.
 
-## Milestone 6, the rest of the plan
+## Milestone 6 progress
+
+- ✅ PHP 8.3 minimum (typed class constants too).
+- ✅ Tried in a fresh Laravel 13 + Spatie 8.6 app (scratchpad, path repository): install, export, plan, apply, a manifest edit plus UI changes, locking, scan. Found and fixed: export printed absolute paths; scan crashed without a database (role_or_permission read roles from the DB).
+- ✅ README: quick start, "In CI and deploys", FAQ, Spatie setup prerequisite, roadmap v1.0 ticked.
+- ⬜ CHANGELOG `1.0.0 - <date>`, merge, tag `v1.0.0` (ask the user first: a tag is public once the repo is).
+- ⬜ User: make the repo public, submit to Packagist, enable the webhook.
+- ⬜ Blog post draft.
+
+Note for testing in a real app from Claude Code: new Laravel 13 apps include `laravel/pao`, which detects AI agents and collapses whitespace and colors in artisan output. Run with `PAO_DISABLE=1` to see what a human sees.
+
+## Milestone 6, the original plan
 
 After the PHP 8.3 step above:
 - **Try it in a real app first**, from a local path repository (`composer.json` `repositories: [{type: path, url: ../laravel-permission-manifest}]`): export, plan, apply, scan. Fix whatever that turns up before tagging.

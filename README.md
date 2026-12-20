@@ -6,8 +6,6 @@
 
 Define your [spatie/laravel-permission](https://github.com/spatie/laravel-permission) roles and permissions in code, and sync them to the database **without overwriting what admins changed in the UI**.
 
-> **Status: feature-complete for v1.0, not released yet.**
-
 ## The problem
 
 Most apps seed permissions with something like this:
@@ -33,6 +31,8 @@ This package works like `terraform plan` / `terraform apply` for permissions:
 
 ## Installation
 
+Requires PHP 8.3+, Laravel 12 or 13, and [spatie/laravel-permission](https://spatie.be/docs/laravel-permission) 6, 7 or 8, already set up (its migration run and the `HasRoles` trait on your user model).
+
 ```bash
 composer require amrcs92/laravel-permission-manifest
 php artisan vendor:publish --tag=permission-manifest-config
@@ -40,7 +40,24 @@ php artisan vendor:publish --tag=permission-manifest-migrations
 php artisan migrate
 ```
 
-Requires PHP 8.3+, Laravel 12 or 13, and spatie/laravel-permission 6, 7 or 8.
+## Quick start
+
+**New app:** list your permissions and role grants in `config/permission-manifest.php` (see below), then:
+
+```bash
+php artisan permission-manifest:plan    # review what will change
+php artisan permission-manifest:apply   # make the changes
+```
+
+**Existing app with roles already in the database:** generate the manifest from them first, so nothing changes on day one:
+
+```bash
+php artisan permission-manifest:export --force   # --force: the published config already exists
+php artisan permission-manifest:plan             # shows no changes
+php artisan permission-manifest:apply --force    # records which grants the manifest now owns
+```
+
+From then on, edit the manifest instead of writing seeders, and run `apply` on every deploy.
 
 ## Defining the manifest
 
@@ -65,12 +82,7 @@ return [
 ];
 ```
 
-Already have roles and permissions in your database? Generate the manifest from them:
-
-```bash
-php artisan permission-manifest:export --force   # --force: the published config already exists
-php artisan permission-manifest:plan             # should show no changes
-```
+Every role grant must name a permission from `permissions`, so a typo fails with a clear error instead of creating a new permission. Roles in your database that aren't in the manifest are never touched.
 
 ## Commands
 
@@ -162,6 +174,25 @@ It refuses to overwrite an existing file unless you pass `--force`. Use `--path`
 
 After the next `apply`, the manifest owns every exported grant: removing one from the manifest then revokes it.
 
+## In CI and deploys
+
+Run `apply` after migrations on every deploy:
+
+```bash
+php artisan migrate --force
+php artisan permission-manifest:apply --force
+```
+
+Run `scan` in CI to catch permission typos before they reach production. It doesn't need a database:
+
+```yaml
+# .github/workflows/tests.yml
+- name: Check permissions used in routes and views
+  run: php artisan permission-manifest:scan
+```
+
+To check a server against the manifest without changing it, for example before a deploy, run `plan`: it exits with `2` when they disagree.
+
 ## How the three-way sync works
 
 `apply` compares three things: the **manifest**, the **current database**, and the **last-applied state** (stored in the `permission_manifest_state` table).
@@ -188,12 +219,30 @@ use Amrcs92\PermissionManifest\Facades\PermissionManifest;
 PermissionManifest::isLocked($permission->name); // bool, false when locking is disabled
 ```
 
+## FAQ
+
+**Why not `syncPermissions()` in a seeder?**
+It replaces a role's whole permission set on every run, so grants made in your admin UI disappear. `apply` only adds and removes the grants it made itself.
+
+**What happens when I remove a permission from the manifest?**
+`apply` revokes the grants it made for it. The permission itself stays in the database, so grants an admin made in the UI keep working. If you no longer need it, delete it yourself. With locking on, remove it from the manifest first.
+
+**Does it work with custom permission and role models?**
+Yes. It uses the models configured in `config/permission.php`.
+
+**Multiple guards or Spatie teams?**
+Not yet: one guard per manifest, and teams aren't supported. Both are on the roadmap.
+
 ## Roadmap
 
-- [ ] v1.0: plan, apply, three-way state, drift, locking, export, scan (routes + Blade)
+- [x] v1.0: plan, apply, three-way state, drift, locking, export, scan (routes + Blade)
 - [ ] v1.1: scan PHP `Gate::allows()` / `can()` / `authorize()` calls
 - [ ] v1.2: multiple guards
 - [ ] v1.3: Spatie teams support
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Testing
 
