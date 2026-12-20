@@ -7,6 +7,7 @@ Laravel package `amrcs92/laravel-permission-manifest`: declare spatie/laravel-pe
 - [.ai/roadmap.md](.ai/roadmap.md): milestones, what is done, the next step. Start here when resuming work.
 - [.ai/architecture.md](.ai/architecture.md): file map, how the three-way sync works, the exact set rules.
 - [.ai/decisions.md](.ai/decisions.md): design decisions and why, so they are not re-argued.
+- `.ai/private/` (git-ignored, local only, may be missing): private notes. Read them if present; never commit this folder.
 - [README.md](README.md): the public v1 spec. Features marked 🚧 are not built yet.
 
 ## Commands
