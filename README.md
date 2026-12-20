@@ -65,10 +65,11 @@ return [
 ];
 ```
 
-Already have roles and permissions in your database? 🚧 Generate the manifest from them:
+Already have roles and permissions in your database? Generate the manifest from them:
 
 ```bash
-php artisan permission-manifest:export
+php artisan permission-manifest:export --force   # --force: the published config already exists
+php artisan permission-manifest:plan             # should show no changes
 ```
 
 ## Commands
@@ -131,9 +132,19 @@ and reports:
 - **used but not defined**: will 403, add it to the manifest
 - **defined but unused**: probably safe to remove
 
-### `permission-manifest:export` 🚧
+### `permission-manifest:export`
 
-Writes a manifest from your current database, so an existing app can start using the package in one step.
+Writes `config/permission-manifest.php` from your database, so an existing app can start using the package in one step. It exports every permission and role of the configured guard, exactly as they are, so `plan` shows no changes afterwards. It keeps the config file's comments and your current guard, locking, drift and table settings.
+
+```
+Wrote 14 permissions and 3 roles to config/permission-manifest.php.
+Role [admin] has every permission. Change it to '*' if it should also get permissions added later.
+Check it with: php artisan permission-manifest:plan
+```
+
+It refuses to overwrite an existing file unless you pass `--force`. Use `--path` to write somewhere else.
+
+After the next `apply`, the manifest owns every exported grant: removing one from the manifest then revokes it.
 
 ## How the three-way sync works
 
@@ -147,16 +158,18 @@ Writes a manifest from your current database, so an existing app can start using
 | Manifest grant that an admin revoked in the UI | Reports drift (`'drift' => 'report'`) or grants it again (`'drift' => 'restore'`) |
 | Role with `'*'` | Gets every permission, always |
 
-## Locking 🚧
+## Locking
 
-With `lock_manifest_permissions` enabled, renaming or deleting a manifest permission throws a `LockedPermissionException`, whether it happens in the UI, tinker or another seeder.
+With `lock_manifest_permissions` enabled, renaming, deleting or moving a manifest permission to another guard throws a `LockedPermissionException`, whether it happens in the UI, tinker or another seeder. To rename one, change the manifest instead.
+
+Locking uses Eloquent model events, so it covers `$permission->update()`, `->save()` and `->delete()`. Query-builder writes such as `Permission::where(...)->delete()` skip model events and are not blocked.
 
 To show a "System / Locked" badge in your own admin UI:
 
 ```php
 use Amrcs92\PermissionManifest\Facades\PermissionManifest;
 
-PermissionManifest::isLocked($permission->name); // bool
+PermissionManifest::isLocked($permission->name); // bool, false when locking is disabled
 ```
 
 ## Roadmap

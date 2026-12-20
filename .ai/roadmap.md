@@ -11,27 +11,28 @@ Status key: ✅ done · 🔨 in progress · ⬜ not started
 | 1 | Skeleton: config, state table migration, service provider, Pest + Testbench, CI matrix | ✅ |
 | 2 | Manifest loading and validation, `Planner`, `permission-manifest:plan` command | ✅ |
 | 3 | `permission-manifest:apply`: carries out a `Plan`, writes the state table, `--force` | ✅ |
-| 4 | Locking (model-event guards, `LockedPermissionException`, `PermissionManifest::isLocked()` facade) and `permission-manifest:export` | ⬜ next |
-| 5 | `permission-manifest:scan`: routes and Blade first | ⬜ |
+| 4 | Locking (model-event guards, `LockedPermissionException`, `PermissionManifest::isLocked()` facade) and `permission-manifest:export` | ✅ |
+| 5 | `permission-manifest:scan`: routes and Blade first | ⬜ next |
 | 6 | Docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | ⬜ |
 
 After v1.0: install it in a real app to replace its permission seeders ("used in production").
 
-## Milestone 4 plan (next)
+## Milestone 5 plan (next): `permission-manifest:scan`
 
-Locking:
-- `LockedPermissionException` (`src/Exceptions`).
-- In the service provider's `boot`, listen to `updating` and `deleting` on the permission class from `PermissionRegistrar::getPermissionClass()`. Throw when `lock_manifest_permissions` is true and the permission's original name (and the manifest guard) is in the manifest. Changing other columns is allowed; only a rename is blocked.
-- `PermissionManifest` service + facade with `isLocked(string $name): bool`, for a "System / Locked" badge in admin UIs.
-- Tests: rename and delete throw, other permissions and other guards are unaffected, lock disabled allows both, `isLocked()`.
+Goal: find permission names the app uses that the manifest doesn't define (a guaranteed 403), and manifest permissions nothing uses.
 
-Export (`permission-manifest:export`):
-- Writes `config/permission-manifest.php` from the database for the guard: every permission, every role with its grants. A role that has every permission becomes `'*'`? Decide, and record in `decisions.md`.
-- Refuses to overwrite an existing file unless `--force`; `--path` for a different file.
-- Generated file must load through `Manifest::fromConfig()` and give an empty plan (test: export, load, plan → no changes).
-- Keep the published config's comments: render from a stub, not `var_export` alone.
+- **Routes:** walk `Route::getRoutes()` and each route's `gatherMiddleware()`. Resolve aliases through `Router::getMiddleware()`, so `permission:` and any alias that points to Spatie's `PermissionMiddleware` both count, plus `PermissionMiddleware::using()` strings (`Spatie\Permission\Middleware\PermissionMiddleware:a|b`). Split names on `|`; ignore the optional guard argument. `role_or_permission:` names are permissions only if they aren't role names. `can:ability` counts; `can:ability,model` is a policy check and is skipped.
+- **Blade:** regex over `resources/views/**/*.blade.php` for `@can`, `@cannot`, `@canany`, `@elsecan`, `@elsecannot` with string literals. Count dynamic arguments as "skipped" instead of guessing. Report `file:line`.
+- **Config:** `scan.views` paths and a `scan.ignore` list (for Gate abilities that aren't permissions).
+- **Output:** "Used but not defined" (name, where) and "Defined but not found in routes or Blade" (worded carefully: PHP calls aren't scanned until v1.1). Exit `2` when something is used but not defined, so CI can fail; unused permissions don't fail it.
+- README: the scan section lists PHP calls (`Gate::allows`, `can()`, `authorize()`), but those are v1.1. Mark them as such when scan ships.
+- Tests: Testbench routes defined in the test, Blade fixtures in `tests/fixtures/views`.
 
-Then: README (remove 🚧 from Locking and export), CHANGELOG.
+## Milestone 4 (done)
+
+- Locking: `PermissionManifest` service (`src/PermissionManifest.php`) + facade. The provider's `boot` (not only in console) registers `updating` / `deleting` listeners on the configured permission class. A rename or guard change of a locked permission, or its delete, throws `LockedPermissionException`. Config is read on every call. Query-builder writes are not covered (documented).
+- Export: `ManifestExporter` (`src/Exporting`) reads the guard's permissions and roles, and renders the package's own config file as the template (regex-replaces the six settings; throws if the template stops matching). `ExportCommand`: `--path`, `--force`, a `'*'` tip for roles with every permission.
+- Tests define an `api` auth guard: Spatie needs a user model for a permission's guard when it's deleted.
 
 ## Milestone 3 (done)
 

@@ -9,16 +9,25 @@ database/migrations/
                                           permission_manifest_state: role_name, permission_name,
                                           guard_name, applied_at (unique on the three names)
 src/
-  PermissionManifestServiceProvider.php   merges config; publishes config + migration
+  PermissionManifestServiceProvider.php   merges config; registers lock listeners (always) and commands,
+                                          config + migration publishing (console only)
   Manifest.php                            validated config value object (fromConfig, restoresDrift)
-  Exceptions/InvalidManifestException.php
+  PermissionManifest.php                  isLocked(), guardUpdate(), guardDelete(): the locking rules
+  Facades/PermissionManifest.php          facade for isLocked()
+  Exceptions/
+    InvalidManifestException.php
+    LockedPermissionException.php         renaming() / deleting() named constructors
   Commands/
     PlanCommand.php                       permission-manifest:plan. Prints a Plan; exits 0 / 1 / 2
     ApplyCommand.php                      permission-manifest:apply [--force]. Prints, confirms, runs the Applier
+    ExportCommand.php                     permission-manifest:export [--path] [--force]
     Concerns/PrintsPlans.php              loadManifest(), printPlan(), planSummary(), shared by both commands
   Applying/
     Applier.php                           one transaction: re-plans, creates, grants, revokes, restores drift,
                                           then rewrites the state table. Returns the Plan it applied
+  Exporting/
+    ManifestExporter.php                  read() DB for the guard; render() fills config/permission-manifest.php
+                                          (the package's own file is the template, comments kept)
   Planning/
     Planner.php                           reads DB + state, builds a Plan. Never writes.
     Plan.php                              permissionsToCreate, rolesToCreate, roles[name => RolePlan],
@@ -27,11 +36,12 @@ src/
 tests/
   TestCase.php                            Testbench; runs Spatie's migration stub + ours on SQLite
   Pest.php                                shared helpers: manifest(), roleWith(), lastApplied()
-  ManifestTest, PlannerTest, PlanCommandTest, ApplierTest, ApplyCommandTest, ServiceProviderTest
+  ManifestTest, PlannerTest, PlanCommandTest, ApplierTest, ApplyCommandTest,
+  LockingTest, ExportCommandTest, ServiceProviderTest
 .ai/                                      notes for AI assistants and contributors (not shipped)
 ```
 
-Planned (not built yet): `ExportCommand`, `ScanCommand`, locking guards, a `PermissionManifest` facade.
+Planned (not built yet): `ScanCommand` (milestone 5).
 
 ## Flow
 
