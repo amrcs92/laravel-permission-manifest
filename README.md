@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/amrcs92/laravel-permission-manifest/actions/workflows/tests.yml/badge.svg)](https://github.com/amrcs92/laravel-permission-manifest/actions/workflows/tests.yml)
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/amrcs92/laravel-permission-manifest.svg)](https://packagist.org/packages/amrcs92/laravel-permission-manifest)
-[![License](https://img.shields.io/packagist/l/amrcs92/laravel-permission-manifest.svg)](LICENSE.md)
+[![License](https://img.shields.io/github/license/amrcs92/laravel-permission-manifest)](LICENSE.md)
 
 Define your [spatie/laravel-permission](https://github.com/spatie/laravel-permission) roles and permissions in code, and sync them to the database **without overwriting what admins changed in the UI**.
 
