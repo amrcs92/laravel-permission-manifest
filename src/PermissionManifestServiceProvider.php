@@ -26,6 +26,7 @@ class PermissionManifestServiceProvider extends ServiceProvider
             Commands\PlanCommand::class,
             Commands\ApplyCommand::class,
             Commands\ExportCommand::class,
+            Commands\ScanCommand::class,
         ]);
 
         $this->publishes([

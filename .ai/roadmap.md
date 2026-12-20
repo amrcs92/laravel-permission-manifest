@@ -12,8 +12,8 @@ Status key: ✅ done · 🔨 in progress · ⬜ not started
 | 2 | Manifest loading and validation, `Planner`, `permission-manifest:plan` command | ✅ |
 | 3 | `permission-manifest:apply`: carries out a `Plan`, writes the state table, `--force` | ✅ |
 | 4 | Locking (model-event guards, `LockedPermissionException`, `PermissionManifest::isLocked()` facade) and `permission-manifest:export` | ✅ |
-| 5 | `permission-manifest:scan`: routes and Blade first | ⬜ next |
-| 6 | Raise minimum PHP to 8.3, docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | ⬜ |
+| 5 | `permission-manifest:scan`: routes and Blade first | ✅ |
+| 6 | Raise minimum PHP to 8.3, docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | ⬜ next |
 
 After v1.0: install it in a real app to replace its permission seeders ("used in production").
 
@@ -27,16 +27,23 @@ Decided with the user on 2026-12-20: do it after `scan`, before the v1.0 tag. No
 - Optional: use 8.3 features where they help (typed class constants, `#[\Override]`), e.g. with Rector's PHP 8.3 set. No behavior changes.
 - Add a `decisions.md` entry.
 
-## Milestone 5 plan (next): `permission-manifest:scan`
+## Milestone 6, the rest of the plan
 
-Goal: find permission names the app uses that the manifest doesn't define (a guaranteed 403), and manifest permissions nothing uses.
+After the PHP 8.3 step above:
+- **Try it in a real app first**, from a local path repository (`composer.json` `repositories: [{type: path, url: ../laravel-permission-manifest}]`): export, plan, apply, scan. Fix whatever that turns up before tagging.
+- **README polish:** a short "Quick start", a CI example (`plan` exiting 2 in GitHub Actions, `apply --force` in a deploy script), the badges working once public, an FAQ ("why not syncPermissions()?").
+- **CHANGELOG:** turn "Unreleased" into `1.0.0 - <date>`.
+- **Repo:** make it public (the user does this; Claude can't change visibility), add topics, description, and a GitHub release for v1.0.0.
+- **Packagist:** submit the repo URL, enable the GitHub webhook for auto-updates (the user does this with their Packagist account).
+- **Tag** `v1.0.0` after CI is green on main.
+- **Blog post** draft: "Stop `syncPermissions()` from wiping your admin's changes".
 
-- **Routes:** walk `Route::getRoutes()` and each route's `gatherMiddleware()`. Resolve aliases through `Router::getMiddleware()`, so `permission:` and any alias that points to Spatie's `PermissionMiddleware` both count, plus `PermissionMiddleware::using()` strings (`Spatie\Permission\Middleware\PermissionMiddleware:a|b`). Split names on `|`; ignore the optional guard argument. `role_or_permission:` names are permissions only if they aren't role names. `can:ability` counts; `can:ability,model` is a policy check and is skipped.
-- **Blade:** regex over `resources/views/**/*.blade.php` for `@can`, `@cannot`, `@canany`, `@elsecan`, `@elsecannot` with string literals. Count dynamic arguments as "skipped" instead of guessing. Report `file:line`.
-- **Config:** `scan.views` paths and a `scan.ignore` list (for Gate abilities that aren't permissions).
-- **Output:** "Used but not defined" (name, where) and "Defined but not found in routes or Blade" (worded carefully: PHP calls aren't scanned until v1.1). Exit `2` when something is used but not defined, so CI can fail; unused permissions don't fail it.
-- README: the scan section lists PHP calls (`Gate::allows`, `can()`, `authorize()`), but those are v1.1. Mark them as such when scan ships.
-- Tests: Testbench routes defined in the test, Blade fixtures in `tests/fixtures/views`.
+## Milestone 5 (done)
+
+- `RouteScanner`: constructs the HTTP kernel first (that copies the app's middleware aliases and groups to the router, which artisan never does on its own), then reads `Router::gatherRouteMiddleware()` per route. Matches Spatie `PermissionMiddleware` and `RoleOrPermissionMiddleware` (minus role names from the DB and the manifest) and `Authorize` (`can:`) with exactly one argument. Subclasses count. Location: `GET /uri (route.name)`.
+- `BladeScanner`: regex for the directives (not after a word character or `@`), then a small quote- and bracket-aware parser for the arguments. A second argument means a policy check: ignored. A non-literal name: skipped, reported with `file:line`.
+- `Scanner` combines both and compares with the manifest; `Gate::abilities()` and `scan.ignore` are excluded. `ScanCommand` exits 2 only for names used but not in the manifest.
+- Config gained `scan.views` (null = `resource_path('views')`) and `scan.ignore`; export keeps them.
 
 ## Milestone 4 (done)
 

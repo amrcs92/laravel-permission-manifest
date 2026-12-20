@@ -18,3 +18,7 @@ Newest last. Each entry: the decision, then why.
 14. **Export uses the package's own config file as its template** instead of a separate stub, so the comments exist in one place. It keeps the app's current guard, locking, drift and table settings, because `--force` usually overwrites the published config.
 15. **Locking uses Eloquent model events.** That covers the UI, tinker and seeders without wrapping Spatie's models. Query-builder writes skip events; this is documented rather than worked around.
 16. **`isLocked()` returns false when locking is disabled**, even for manifest permissions. A "Locked" badge should mean the permission can't actually be changed.
+17. **`scan` constructs the app's HTTP kernel before reading routes.** Middleware aliases and groups from `bootstrap/app.php` reach the router only when that kernel is constructed, which artisan never does. Without this, every `permission:` and `can:` route would be missed in a real app while tests (which register aliases by hand) still passed.
+18. **A check that passes a model is a policy check, not a permission**: `can:update,post`, `@can('update', $post)`, `@canany([...], $post)`. They are ignored, not reported.
+19. **Unused manifest permissions don't fail `scan`.** PHP calls aren't scanned until v1.1, so "not found" can be wrong; only "used but not in the manifest" (a certain 403 or an unmanaged permission) exits 2.
+20. **Abilities from `Gate::define()` are ignored automatically**, plus a `scan.ignore` list for anything else that isn't a permission.

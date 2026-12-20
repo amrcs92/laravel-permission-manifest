@@ -6,7 +6,7 @@
 
 Define your [spatie/laravel-permission](https://github.com/spatie/laravel-permission) roles and permissions in code, and sync them to the database **without overwriting what admins changed in the UI**.
 
-> **Status: in development.** This README is the spec for v1. Features marked 🚧 are not built yet.
+> **Status: feature-complete for v1.0, not released yet.**
 
 ## The problem
 
@@ -119,18 +119,34 @@ Safe to run on every deploy: when there is nothing to change it doesn't ask, and
 
 With `'drift' => 'report'`, drifted grants stay revoked and `apply` tells you how to resolve them. Removing a permission from the manifest revokes the grants `apply` made, but doesn't delete the permission.
 
-### `permission-manifest:scan` 🚧
+### `permission-manifest:scan`
 
-Scans your app for permission names used in:
+Finds permission names your app checks that the manifest doesn't define (a typo or a forgotten permission means an unexplained 403), and manifest permissions nothing seems to use.
 
-- route `permission:` and `can:` middleware
-- Blade `@can` / `@cannot` / `@canany`
-- `Gate::allows()`, `$user->can()`, `$this->authorize()`
+It reads:
 
-and reports:
+- **route middleware:** `permission:`, `role_or_permission:` (names that aren't roles), `PermissionMiddleware::using()`, and `can:` without a model. Aliases and middleware groups are resolved the way your app defines them.
+- **Blade:** `@can`, `@cannot`, `@canany`, `@elsecan` and `@elsecannot` with string names.
 
-- **used but not defined**: will 403, add it to the manifest
-- **defined but unused**: probably safe to remove
+```
+Used but not in the manifest
+  reports-export
+    GET /reports/export (reports.export)
+    resources/views/reports/index.blade.php:12
+
+In the manifest but not found in routes or Blade
+  posts-archive
+
+Scan: 1 used but not in the manifest, 1 not found.
+```
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Every name used is in the manifest. Unused manifest permissions don't fail the scan. |
+| `1` | The manifest is invalid. |
+| `2` | Something is used but not in the manifest. |
+
+Not counted: policy checks that pass a model (`@can('update', $post)`, `can:update,post`), abilities defined with `Gate::define()`, and names listed in `scan.ignore`. Checks whose name isn't a string (`@can($permission)`) are listed as skipped. PHP calls (`Gate::allows()`, `$user->can()`, `$this->authorize()`) are not scanned yet (planned for v1.1), so "not found" means not found in routes or Blade.
 
 ### `permission-manifest:export`
 
@@ -175,7 +191,7 @@ PermissionManifest::isLocked($permission->name); // bool, false when locking is 
 ## Roadmap
 
 - [ ] v1.0: plan, apply, three-way state, drift, locking, export, scan (routes + Blade)
-- [ ] v1.1: scan for PHP `can()` / `authorize()` calls
+- [ ] v1.1: scan PHP `Gate::allows()` / `can()` / `authorize()` calls
 - [ ] v1.2: multiple guards
 - [ ] v1.3: Spatie teams support
 

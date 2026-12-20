@@ -74,6 +74,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Scan
+    |--------------------------------------------------------------------------
+    |
+    | Used by permission-manifest:scan.
+    | 'views'  - directories to search for Blade files. null means
+    |            resource_path('views').
+    | 'ignore' - names checked with @can or can: that are not permissions,
+    |            for example abilities from a package. Abilities defined
+    |            with Gate::define() are ignored automatically.
+    |
+    */
+
+    'scan' => [
+        'views' => null,
+        'ignore' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | State table
     |--------------------------------------------------------------------------
     |

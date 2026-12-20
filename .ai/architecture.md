@@ -3,7 +3,8 @@
 ## File map
 
 ```
-config/permission-manifest.php            guard, permissions, roles, lock flag, drift strategy, state table name
+config/permission-manifest.php            guard, permissions, roles, lock flag, drift strategy, scan settings,
+                                          state table name. Also the template ManifestExporter fills in
 database/migrations/
   create_permission_manifest_state_table.php.stub
                                           permission_manifest_state: role_name, permission_name,
@@ -21,6 +22,7 @@ src/
     PlanCommand.php                       permission-manifest:plan. Prints a Plan; exits 0 / 1 / 2
     ApplyCommand.php                      permission-manifest:apply [--force]. Prints, confirms, runs the Applier
     ExportCommand.php                     permission-manifest:export [--path] [--force]
+    ScanCommand.php                       permission-manifest:scan. Prints a ScanResult; exits 0 / 1 / 2
     Concerns/PrintsPlans.php              loadManifest(), printPlan(), planSummary(), shared by both commands
   Applying/
     Applier.php                           one transaction: re-plans, creates, grants, revokes, restores drift,
@@ -28,6 +30,11 @@ src/
   Exporting/
     ManifestExporter.php                  read() DB for the guard; render() fills config/permission-manifest.php
                                           (the package's own file is the template, comments kept)
+  Scanning/
+    Scanner.php                           routes + Blade vs manifest -> ScanResult (undefined, unused, skipped)
+    RouteScanner.php                      middleware per route -> list<Usage>
+    BladeScanner.php                      @can-family directives -> BladeScanResult (usages, skipped)
+    Usage.php, ScanResult.php, BladeScanResult.php
   Planning/
     Planner.php                           reads DB + state, builds a Plan. Never writes.
     Plan.php                              permissionsToCreate, rolesToCreate, roles[name => RolePlan],
@@ -37,11 +44,12 @@ tests/
   TestCase.php                            Testbench; runs Spatie's migration stub + ours on SQLite
   Pest.php                                shared helpers: manifest(), roleWith(), lastApplied()
   ManifestTest, PlannerTest, PlanCommandTest, ApplierTest, ApplyCommandTest,
-  LockingTest, ExportCommandTest, ServiceProviderTest
+  LockingTest, ExportCommandTest, RouteScannerTest, BladeScannerTest,
+  ScanCommandTest, ServiceProviderTest
 .ai/                                      notes for AI assistants and contributors (not shipped)
 ```
 
-Planned (not built yet): `ScanCommand` (milestone 5).
+All v1.0 features are built; milestone 6 is release work.
 
 ## Flow
 

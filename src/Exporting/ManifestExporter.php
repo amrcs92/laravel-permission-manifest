@@ -61,6 +61,10 @@ class ManifestExporter
             "/'lock_manifest_permissions' => (?:true|false),/" => "'lock_manifest_permissions' => ".(($config['lock_manifest_permissions'] ?? true) ? 'true' : 'false').',',
             "/'drift' => '[^']*',/" => "'drift' => ".self::string($config['drift'] ?? 'report').',',
             "/'table' => '[^']*',/" => "'table' => ".self::string($config['table'] ?? 'permission_manifest_state').',',
+            "/'views' => null,/" => "'views' => ".(isset($config['scan']['views'])
+                ? self::list(array_values((array) $config['scan']['views']), 2)
+                : 'null').',',
+            "/'ignore' => \\[\\],/" => "'ignore' => ".self::list(array_values((array) ($config['scan']['ignore'] ?? [])), 2).',',
         ];
 
         foreach ($replacements as $pattern => $replacement) {

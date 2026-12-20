@@ -85,6 +85,24 @@ it('keeps the current guard, locking, drift and table settings', function () {
         ->and($config['roles'])->toBe(['editor' => ['posts-view']]);
 });
 
+it('keeps the current scan settings', function () {
+    config()->set('permission-manifest.scan.views', ['/app/views', '/app/modules/views']);
+    config()->set('permission-manifest.scan.ignore', ['view-horizon']);
+
+    runExport(['--path' => $this->path]);
+
+    expect(exported($this->path)['scan'])->toBe([
+        'views' => ['/app/views', '/app/modules/views'],
+        'ignore' => ['view-horizon'],
+    ]);
+});
+
+it('keeps the default scan settings as null and an empty list', function () {
+    runExport(['--path' => $this->path]);
+
+    expect(exported($this->path)['scan'])->toBe(['views' => null, 'ignore' => []]);
+});
+
 it('writes empty lists when the database has no roles or permissions', function () {
     runExport(['--path' => $this->path]);
 
