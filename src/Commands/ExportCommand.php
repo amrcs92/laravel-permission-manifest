@@ -20,7 +20,7 @@ class ExportCommand extends Command
         $path = $this->path();
 
         if ($files->exists($path) && ! $this->option('force')) {
-            $this->error("{$path} already exists. Use --force to overwrite it.");
+            $this->error("{$this->display($path)} already exists. Use --force to overwrite it.");
 
             return self::FAILURE;
         }
@@ -36,7 +36,7 @@ class ExportCommand extends Command
             Str::plural('permission', count($data['permissions'])),
             count($data['roles']),
             Str::plural('role', count($data['roles'])),
-            $path,
+            $this->display($path),
         ));
 
         foreach ($data['roles'] as $role => $grants) {
@@ -48,6 +48,17 @@ class ExportCommand extends Command
         $this->line('Check it with: php artisan permission-manifest:plan');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The path relative to the project when it is inside it.
+     */
+    private function display(string $path): string
+    {
+        $path = str_replace('\\', '/', $path);
+        $base = rtrim(str_replace('\\', '/', $this->laravel->basePath()), '/').'/';
+
+        return str_starts_with($path, $base) ? substr($path, strlen($base)) : $path;
     }
 
     private function path(): string

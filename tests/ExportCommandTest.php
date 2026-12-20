@@ -41,7 +41,7 @@ it('writes every permission and role with its grants', function () {
             'editor' => ['posts-edit', 'posts-view'],
             'support' => [],
         ])
-        ->and($output)->toContain("Wrote 3 permissions and 2 roles to {$this->path}.");
+        ->and($output)->toContain('Wrote 3 permissions and 2 roles to '.str_replace('\\', '/', $this->path).'.');
 });
 
 it('writes a manifest that loads and plans no changes', function () {
@@ -124,7 +124,7 @@ it('refuses to overwrite an existing file without --force', function () {
     [$code, $output] = runExport(['--path' => $this->path]);
 
     expect($code)->toBe(1)
-        ->and($output)->toContain("{$this->path} already exists. Use --force to overwrite it.")
+        ->and($output)->toContain(str_replace('\\', '/', $this->path).' already exists. Use --force to overwrite it.')
         ->and(file_get_contents($this->path))->toBe('<?php return [];');
 });
 
@@ -153,9 +153,13 @@ it('writes to config/permission-manifest.php by default', function () {
     @unlink($default);
 
     try {
-        [$code] = runExport();
+        [$code, $output] = runExport();
+        [$again, $refused] = runExport();
 
-        expect($code)->toBe(0)->and(file_exists($default))->toBeTrue();
+        expect($code)->toBe(0)->and(file_exists($default))->toBeTrue()
+            ->and($output)->toContain('to config/permission-manifest.php.')
+            ->and($again)->toBe(1)
+            ->and($refused)->toContain('config/permission-manifest.php already exists.');
     } finally {
         @unlink($default);
     }
