@@ -158,7 +158,7 @@ Scan: 1 used but not in the manifest, 1 not found.
 | `1` | The manifest is invalid. |
 | `2` | Something is used but not in the manifest. |
 
-Not counted: policy checks that pass a model (`@can('update', $post)`, `can:update,post`), abilities defined with `Gate::define()`, and names listed in `scan.ignore`. Checks whose name isn't a string (`@can($permission)`) are listed as skipped. PHP calls (`Gate::allows()`, `$user->can()`, `$this->authorize()`) are not scanned yet (planned for v1.1), so "not found" means not found in routes or Blade.
+Not counted: policy checks that pass a model (`@can('update', $post)`, `can:update,post`), abilities defined with `Gate::define()`, and names listed in `scan.ignore`. Checks whose name isn't a string (`@can($permission)`) are listed as skipped. PHP calls (`Gate::allows()`, `$user->can()`, `$this->authorize()`) are not scanned yet ([planned](#planned)), so "not found" means not found in routes or Blade.
 
 ### `permission-manifest:export`
 
@@ -231,14 +231,15 @@ It replaces a role's whole permission set on every run, so grants made in your a
 Yes. It uses the models configured in `config/permission.php`.
 
 **Multiple guards or Spatie teams?**
-Not yet: one guard per manifest, and teams aren't supported. Both are on the roadmap.
+Not yet: one guard per manifest, and teams aren't supported. Both are [planned](#planned).
 
-## Roadmap
+## Planned
 
-- [x] v1.0: plan, apply, three-way state, drift, locking, export, scan (routes + Blade)
-- [ ] v1.1: scan PHP `Gate::allows()` / `can()` / `authorize()` calls
-- [ ] v1.2: multiple guards
-- [ ] v1.3: Spatie teams support
+- Scan PHP permission checks (`Gate::allows()`, `$user->can()`, `$this->authorize()`)
+- Multiple guards in one manifest
+- Spatie teams support
+
+Want one of these sooner? [Open an issue](https://github.com/amrcs92/laravel-permission-manifest/issues).
 
 ## Changelog
 
