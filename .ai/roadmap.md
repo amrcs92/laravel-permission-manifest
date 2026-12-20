@@ -13,7 +13,7 @@ Status key: ✅ done · 🔨 in progress · ⬜ not started
 | 3 | `permission-manifest:apply`: carries out a `Plan`, writes the state table, `--force` | ✅ |
 | 4 | Locking (model-event guards, `LockedPermissionException`, `PermissionManifest::isLocked()` facade) and `permission-manifest:export` | ✅ |
 | 5 | `permission-manifest:scan`: routes and Blade first | ✅ |
-| 6 | Raise minimum PHP to 8.3, docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | 🔨 v1.0.0 tagged; waiting on the user to make the repo public and submit to Packagist |
+| 6 | Raise minimum PHP to 8.3, docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | ✅ v1.0.0 public on GitHub and Packagist (2026-12-20) |
 
 After v1.0: install it in a real app to replace its permission seeders ("used in production").
 
@@ -33,7 +33,8 @@ Decided with the user on 2026-12-20: do it after `scan`, before the v1.0 tag. No
 - ✅ Tried in a fresh Laravel 13 + Spatie 8.6 app (scratchpad, path repository): install, export, plan, apply, a manifest edit plus UI changes, locking, scan. Found and fixed: export printed absolute paths; scan crashed without a database (role_or_permission read roles from the DB).
 - ✅ README: quick start, "In CI and deploys", FAQ, Spatie setup prerequisite, roadmap v1.0 ticked.
 - ✅ CHANGELOG `1.0.0 - 2026-12-20`, merged, tagged `v1.0.0`, GitHub release created, repo description and topics set (repo still private).
-- ⬜ User: make the repo public, submit to Packagist, enable the webhook.
+- ✅ Repo public, on Packagist (https://packagist.org/packages/amrcs92/laravel-permission-manifest), auto-update hook active, Ko-fi funding shown. Verified a clean `composer require` of v1.0.0 from Packagist in a fresh Laravel 13 app.
+- ⬜ User: enable Sponsorships in repo Settings → General → Features (FUNDING.yml is in place).
 - ⬜ Blog post draft.
 
 Note for testing in a real app from Claude Code: new Laravel 13 apps include `laravel/pao`, which detects AI agents and collapses whitespace and colors in artisan output. Run with `PAO_DISABLE=1` to see what a human sees.

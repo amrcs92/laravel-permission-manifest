@@ -7,3 +7,4 @@
 /phpunit.xml.dist   export-ignore
 /.ai                export-ignore
 /CLAUDE.md          export-ignore
+/pint.json          export-ignore
