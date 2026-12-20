@@ -254,3 +254,7 @@ composer test
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).
+
+## Support
+
+If this package saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/amrashraf92). Starring the repo helps too.
