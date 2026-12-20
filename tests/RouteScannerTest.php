@@ -2,6 +2,7 @@
 
 use Amrcs92\PermissionManifest\Scanning\RouteScanner;
 use Amrcs92\PermissionManifest\Scanning\Usage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -52,6 +53,15 @@ it('counts role_or_permission names that are not roles', function () {
     roleWith('manager');
     config()->set('permission-manifest.roles', ['editor' => []]);
     Route::get('dashboard', fn () => '')->middleware('role_or_permission:manager|editor|dashboard-view');
+
+    expect(routeUsages())->toBe(['dashboard-view @ GET /dashboard']);
+});
+
+it('uses the manifest roles for role_or_permission when there is no database, as in CI', function () {
+    config()->set('permission-manifest.roles', ['manager' => []]);
+    config()->set('database.connections.testing.database', '/nonexistent/dir/db.sqlite');
+    DB::purge('testing');
+    Route::get('dashboard', fn () => '')->middleware('role_or_permission:manager|dashboard-view');
 
     expect(routeUsages())->toBe(['dashboard-view @ GET /dashboard']);
 });

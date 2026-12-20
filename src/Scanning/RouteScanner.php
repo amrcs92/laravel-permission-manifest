@@ -6,8 +6,10 @@ use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
+use PDOException;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 use Spatie\Permission\PermissionRegistrar;
@@ -76,12 +78,21 @@ class RouteScanner
     }
 
     /**
-     * @return list<string> roles in the database and in the manifest
+     * Roles in the manifest, plus those in the database when there is one.
+     * CI often runs scan without a database.
+     *
+     * @return list<string>
      */
     private function roleNames(): array
     {
+        try {
+            $stored = $this->registrar->getRoleClass()::query()->pluck('name')->all();
+        } catch (QueryException|PDOException) {
+            $stored = [];
+        }
+
         return array_values(array_unique([
-            ...$this->registrar->getRoleClass()::query()->pluck('name')->all(),
+            ...$stored,
             ...array_keys((array) $this->config->get('permission-manifest.roles', [])),
         ]));
     }
