@@ -32,7 +32,7 @@ Decided with the user on 2026-12-20: do it after `scan`, before the v1.0 tag. No
 - ✅ PHP 8.3 minimum (typed class constants too).
 - ✅ Tried in a fresh Laravel 13 + Spatie 8.6 app (scratchpad, path repository): install, export, plan, apply, a manifest edit plus UI changes, locking, scan. Found and fixed: export printed absolute paths; scan crashed without a database (role_or_permission read roles from the DB).
 - ✅ README: quick start, "In CI and deploys", FAQ, Spatie setup prerequisite, roadmap v1.0 ticked.
-- ⬜ CHANGELOG `1.0.0 - <date>`, merge, tag `v1.0.0` (ask the user first: a tag is public once the repo is).
+- ✅ CHANGELOG `1.0.0 - 2026-12-20`, merged, tagged `v1.0.0`, GitHub release created (repo still private).
 - ⬜ User: make the repo public, submit to Packagist, enable the webhook.
 - ⬜ Blog post draft.
 

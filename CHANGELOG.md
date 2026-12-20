@@ -2,9 +2,10 @@
 
 All notable changes to `laravel-permission-manifest` are documented in this file.
 
-## Unreleased
+## 1.0.0 - 2026-12-20
 
-- Package skeleton: config, state table migration, service provider, test setup and CI.
+First release.
+
 - Manifest validation: a role that grants a permission missing from `permissions` is rejected.
 - `permission-manifest:plan` command: shows permissions and roles to create, and per-role grants, revokes, drift and UI grants. Exits `0` in sync, `1` on an invalid manifest, `2` with changes.
 - `permission-manifest:apply` command: applies the plan in one transaction after confirmation (`--force` to skip it), and records which grants the manifest owns, so later runs never revoke grants made in the UI.
