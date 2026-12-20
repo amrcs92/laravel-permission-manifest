@@ -13,7 +13,7 @@ Status key: ✅ done · 🔨 in progress · ⬜ not started
 | 3 | `permission-manifest:apply`: carries out a `Plan`, writes the state table, `--force` | ✅ |
 | 4 | Locking (model-event guards, `LockedPermissionException`, `PermissionManifest::isLocked()` facade) and `permission-manifest:export` | ✅ |
 | 5 | `permission-manifest:scan`: routes and Blade first | ✅ |
-| 6 | Raise minimum PHP to 8.3, docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | ⬜ next |
+| 6 | Raise minimum PHP to 8.3, docs polish, CHANGELOG, tag v1.0.0, make repo public, Packagist, blog post ("Stop `syncPermissions()` from wiping your admin's changes") | 🔨 v1.0.0 tagged; waiting on the user to make the repo public and submit to Packagist |
 
 After v1.0: install it in a real app to replace its permission seeders ("used in production").
 
@@ -32,7 +32,7 @@ Decided with the user on 2026-12-20: do it after `scan`, before the v1.0 tag. No
 - ✅ PHP 8.3 minimum (typed class constants too).
 - ✅ Tried in a fresh Laravel 13 + Spatie 8.6 app (scratchpad, path repository): install, export, plan, apply, a manifest edit plus UI changes, locking, scan. Found and fixed: export printed absolute paths; scan crashed without a database (role_or_permission read roles from the DB).
 - ✅ README: quick start, "In CI and deploys", FAQ, Spatie setup prerequisite, roadmap v1.0 ticked.
-- ✅ CHANGELOG `1.0.0 - 2026-12-20`, merged, tagged `v1.0.0`, GitHub release created (repo still private).
+- ✅ CHANGELOG `1.0.0 - 2026-12-20`, merged, tagged `v1.0.0`, GitHub release created, repo description and topics set (repo still private).
 - ⬜ User: make the repo public, submit to Packagist, enable the webhook.
 - ⬜ Blog post draft.
 
